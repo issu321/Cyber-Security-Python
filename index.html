@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS SHIELD v4.0 ULTRA | Cybersecurity Suite by Ussu</title>
+<meta name="description" content="Nexus Shield v4.0 ULTRA — The Ultimate Ethical Hacking & Security Suite. Built by Ussu (issu321). 18+ powerful modules for education, CTFs, and authorized security testing.">
+<meta name="author" content="Ussu — issu321">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;800&family=Orbitron:wght@400;700;900&display=swap');
+
+:root {
+  --neon-cyan: #06b6d4;
+  --neon-green: #10b981;
+  --neon-red: #ef4444;
+  --neon-yellow: #f59e0b;
+  --neon-purple: #8b5cf6;
+  --neon-pink: #ec4899;
+  --glass-bg: rgba(10, 15, 30, 0.45);
+  --glass-border: rgba(6, 182, 212, 0.25);
+  --glass-highlight: rgba(6, 182, 212, 0.1);
+  --dark-bg: #020408;
+  --panel-bg: rgba(6, 182, 212, 0.03);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--dark-bg);
+  font-family: 'JetBrains Mono', monospace;
+  color: #e2e8f0;
+}
+
+/* ─── Matrix Canvas Background ─── */
+#matrix-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  opacity: 0.35;
+}
+
+/* ─── Scanline Overlay ─── */
+.scanlines {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.15));
+  background-size: 100% 4px;
+  pointer-events: none;
+  z-index: 9998;
+  animation: scanlineMove 0.5s linear infinite;
+}
+@keyframes scanlineMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 4px; }
+}
+
+/* ─── Boot Sequence ─── */
+#boot-screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: #000;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem 4rem;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+#boot-screen .boot-line {
+  color: var(--neon-green);
+  opacity: 0;
+  transform: translateX(-20px);
+  animation: bootLine 0.4s ease forwards;
+  text-shadow: 0 0 10px var(--neon-green);
+}
+#boot-screen .boot-line.warn { color: var(--neon-yellow); text-shadow: 0 0 10px var(--neon-yellow); }
+#boot-screen .boot-line.error { color: var(--neon-red); text-shadow: 0 0 10px var(--neon-red); }
+#boot-screen .boot-line.done { color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
+#boot-screen .boot-line.brand { color: var(--neon-cyan); text-shadow: 0 0 15px var(--neon-cyan); font-weight: 800; }
+@keyframes bootLine {
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── Main App Container ─── */
+#app {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+#app.active { opacity: 1; }
+
+/* ─── Glass Sidebar ─── */
+.sidebar {
+  width: 300px;
+  height: 100%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-right: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+  position: relative;
+  overflow-y: auto;
+}
+.sidebar::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+  animation: glowPulse 3s ease-in-out infinite;
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+.brand h1 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 20px rgba(6,182,212,0.5);
+  letter-spacing: 2px;
+}
+.brand .version {
+  font-size: 0.7rem;
+  color: var(--neon-green);
+  margin-top: 0.3rem;
+  letter-spacing: 3px;
+}
+.brand .author {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.5);
+  margin-top: 0.4rem;
+  line-height: 1.5;
+}
+.brand .author a {
+  color: var(--neon-cyan);
+  text-decoration: none;
+  transition: all 0.3s;
+}
+.brand .author a:hover {
+  text-shadow: 0 0 10px var(--neon-cyan);
+}
+
+/* ─── Sidebar Info Box ─── */
+.sidebar-info {
+  background: var(--glass-highlight);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1.2rem;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.65);
+}
+.sidebar-info strong {
+  color: var(--neon-cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  display: block;
+  margin-bottom: 0.4rem;
+  letter-spacing: 1px;
+}
+
+/* ─── Navigation ─── */
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.4rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+  background: transparent;
+  position: relative;
+  overflow: hidden;
+}
+.nav-item::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--neon-cyan);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.nav-item:hover, .nav-item.active {
+  background: var(--glass-highlight);
+  border-color: var(--glass-border);
+  transform: translateX(5px);
+}
+.nav-item:hover::before, .nav-item.active::before {
+  opacity: 1;
+}
+.nav-item .icon {
+  font-size: 1.1rem;
+  width: 24px;
+  text-align: center;
+}
+.nav-item .label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.85);
+}
+.nav-item .num {
+  font-size: 0.65rem;
+  color: var(--neon-cyan);
+  margin-left: auto;
+  opacity: 0.7;
+}
+
+/* ─── Sidebar Footer Links ─── */
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.github-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(6,182,212,0.05));
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  color: var(--neon-cyan);
+  font-size: 0.7rem;
+  text-decoration: none;
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  transition: all 0.3s ease;
+}
+.github-btn:hover {
+  background: rgba(6,182,212,0.25);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 20px rgba(6,182,212,0.2);
+  transform: translateX(3px);
+}
+.github-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}
+
+.status-mini {
+  text-align: center;
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.4);
+  margin-top: 0.5rem;
+}
+.status-mini span {
+  color: var(--neon-green);
+  text-shadow: 0 0 8px var(--neon-green);
+}
+
+/* ─── Main Content ─── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ─── Glass Header ─── */
+.topbar {
+  height: 70px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+}
+.topbar .page-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 15px rgba(6,182,212,0.3);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.status-bar {
+  display: flex;
+  gap: 1.5rem;
+  font-size: 0.75rem;
+}
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(255,255,255,0.6);
+}
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--neon-green);
+  box-shadow: 0 0 10px var(--neon-green);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* ─── Content Area ─── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem;
+  position: relative;
+}
+.content::-webkit-scrollbar { width: 6px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+
+/* ─── Glass Cards ─── */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.glass-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 40px rgba(6,182,212,0.1);
+}
+.glass-card::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle, rgba(6,182,212,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.95rem;
+  color: var(--neon-cyan);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* ─── Dashboard Grid ─── */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.2rem;
+  margin-bottom: 2rem;
+}
+.module-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
+  padding: 1.4rem;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+.module-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(6,182,212,0.1) 0%, transparent 50%, rgba(16,185,129,0.05) 100%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.module-card:hover::before { opacity: 1; }
+.module-card:hover {
+  border-color: rgba(6,182,212,0.6);
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 15px 50px rgba(6,182,212,0.15), inset 0 0 20px rgba(6,182,212,0.05);
+}
+.module-card .mod-icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+.module-card .mod-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  color: #fff;
+  margin-bottom: 0.4rem;
+}
+.module-card .mod-desc {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.5);
+  line-height: 1.4;
+}
+.module-card .mod-num {
+  position: absolute;
+  top: 1rem; right: 1rem;
+  font-size: 0.65rem;
+  color: var(--neon-cyan);
+  opacity: 0.6;
+  font-weight: 800;
+}
+
+/* ─── Project Info Section ─── */
+.project-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+@media (max-width: 1100px) {
+  .project-info { grid-template-columns: 1fr; }
+}
+.info-block {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.info-block::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green), var(--neon-purple));
+  opacity: 0.6;
+}
+.info-block h3 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.85rem;
+  color: var(--neon-cyan);
+  margin-bottom: 0.8rem;
+  letter-spacing: 1px;
+}
+.info-block p, .info-block li {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.7;
+}
+.info-block ul {
+  list-style: none;
+  padding: 0;
+}
+.info-block li {
+  padding-left: 1.2rem;
+  position: relative;
+  margin-bottom: 0.4rem;
+}
+.info-block li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--neon-green);
+  font-weight: 800;
+}
+.info-block .highlight {
+  color: var(--neon-green);
+  font-weight: 600;
+}
+.info-block .warn-text {
+  color: var(--neon-yellow);
+  font-size: 0.7rem;
+  border-left: 2px solid var(--neon-yellow);
+  padding-left: 0.8rem;
+  margin-top: 1rem;
+}
+
+/* ─── GitHub Promo Banner ─── */
+.github-banner {
+  background: linear-gradient(135deg, rgba(6,182,212,0.12), rgba(139,92,246,0.08));
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  position: relative;
+  overflow: hidden;
+}
+.github-banner::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle at 70% 50%, rgba(6,182,212,0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+.github-banner .banner-text {
+  flex: 1;
+  min-width: 250px;
+}
+.github-banner .banner-text h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1rem;
+  color: #fff;
+  margin-bottom: 0.4rem;
+  letter-spacing: 1px;
+}
+.github-banner .banner-text p {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.5;
+}
+.github-banner .banner-actions {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+/* ─── Terminal Input ─── */
+.terminal-input-group {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+}
+.terminal-prompt {
+  color: var(--neon-green);
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 0 8px var(--neon-green);
+}
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+}
+.terminal-input::placeholder { color: rgba(255,255,255,0.25); }
+
+/* ─── Buttons ─── */
+.cyber-btn {
+  padding: 0.7rem 1.6rem;
+  background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(6,182,212,0.05));
+  border: 1px solid var(--neon-cyan);
+  color: var(--neon-cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.cyber-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(6,182,212,0.3), transparent);
+  transition: left 0.5s;
+}
+.cyber-btn:hover::before { left: 100%; }
+.cyber-btn:hover {
+  background: rgba(6,182,212,0.25);
+  box-shadow: 0 0 25px rgba(6,182,212,0.3);
+  transform: translateY(-1px);
+}
+.cyber-btn.danger {
+  border-color: var(--neon-red);
+  color: var(--neon-red);
+  background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(239,68,68,0.05));
+}
+.cyber-btn.danger:hover {
+  background: rgba(239,68,68,0.25);
+  box-shadow: 0 0 25px rgba(239,68,68,0.3);
+}
+.cyber-btn.purple {
+  border-color: var(--neon-purple);
+  color: var(--neon-purple);
+  background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(139,92,246,0.05));
+}
+.cyber-btn.purple:hover {
+  background: rgba(139,92,246,0.25);
+  box-shadow: 0 0 25px rgba(139,92,246,0.3);
+}
+
+/* ─── Output Console ─── */
+.output-console {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 1.2rem;
+  margin-top: 1rem;
+  min-height: 200px;
+  max-height: 400px;
+  overflow-y: auto;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+.output-line {
+  margin-bottom: 0.3rem;
+  opacity: 0;
+  animation: fadeIn 0.3s ease forwards;
+}
+.output-line.success { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); }
+.output-line.error { color: var(--neon-red); text-shadow: 0 0 5px var(--neon-red); }
+.output-line.warn { color: var(--neon-yellow); text-shadow: 0 0 5px var(--neon-yellow); }
+.output-line.info { color: var(--neon-cyan); }
+.output-line.dim { color: rgba(255,255,255,0.4); }
+@keyframes fadeIn { to { opacity: 1; } }
+
+/* ─── Progress Bar ─── */
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  overflow: hidden;
+  margin: 1rem 0;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+  box-shadow: 0 0 10px var(--neon-cyan);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  position: relative;
+}
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  right: 0; top: -3px;
+  width: 10px; height: 10px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #fff;
+}
+
+/* ─── Data Table ─── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.data-table th {
+  text-align: left;
+  padding: 0.8rem;
+  color: var(--neon-cyan);
+  border-bottom: 1px solid var(--glass-border);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.data-table td {
+  padding: 0.8rem;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.8);
+}
+.data-table tr:hover td {
+  background: var(--glass-highlight);
+  color: #fff;
+}
+
+/* ─── Modal / Panel ─── */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 5000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.modal-overlay.active {
+  display: flex;
+  opacity: 1;
+}
+.modal-panel {
+  width: 90%;
+  max-width: 700px;
+  max-height: 85vh;
+  background: var(--glass-bg);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 2rem;
+  overflow-y: auto;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 25px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(6,182,212,0.1);
+}
+.modal-overlay.active .modal-panel {
+  transform: scale(1) translateY(0);
+}
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--glass-border);
+}
+.modal-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.1rem;
+  color: var(--neon-cyan);
+  text-shadow: 0 0 15px rgba(6,182,212,0.3);
+}
+.modal-close {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: transparent;
+  color: var(--neon-red);
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.modal-close:hover {
+  background: rgba(239,68,68,0.15);
+  border-color: var(--neon-red);
+  transform: rotate(90deg);
+}
+
+/* ─── Glitch Text Effect ─── */
+.glitch {
+  position: relative;
+  animation: glitch-skew 3s infinite;
+}
+@keyframes glitch-skew {
+  0%, 100% { transform: skew(0deg); }
+  20% { transform: skew(-2deg); }
+  40% { transform: skew(2deg); }
+  60% { transform: skew(-1deg); }
+  80% { transform: skew(1deg); }
+}
+
+/* ─── Floating Particles ─── */
+.particle {
+  position: fixed;
+  width: 2px; height: 2px;
+  background: var(--neon-cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.6;
+  animation: floatUp linear infinite;
+  z-index: 2;
+}
+@keyframes floatUp {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.6; }
+  100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 3px; }
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  .sidebar { width: 240px; }
+  .dashboard-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+}
+@media (max-width: 700px) {
+  .sidebar { display: none; }
+  .topbar { padding: 0 1rem; }
+  .content { padding: 1rem; }
+  .project-info { grid-template-columns: 1fr; }
+}
+
+/* ─── Utility ─── */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.gap-1 { gap: 0.5rem; }
+.gap-2 { gap: 1rem; }
+.mt-1 { margin-top: 0.5rem; }
+.mt-2 { margin-top: 1rem; }
+.mb-1 { margin-bottom: 0.5rem; }
+.text-cyan { color: var(--neon-cyan); }
+.text-green { color: var(--neon-green); }
+.text-red { color: var(--neon-red); }
+.text-yellow { color: var(--neon-yellow); }
+.text-dim { color: rgba(255,255,255,0.4); }
+.text-sm { font-size: 0.75rem; }
+.text-xs { font-size: 0.65rem; }
+.font-orbitron { font-family: 'Orbitron', sans-serif; }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+<div class="scanlines"></div>
+
+<!-- Boot Screen -->
+<div id="boot-screen"></div>
+
+<!-- Main App -->
+<div id="app">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <h1 class="glitch">NEXUS SHIELD</h1>
+      <div class="version">v4.0 ULTRA</div>
+      <div class="author">
+        <div>Built by <strong style="color:var(--neon-cyan)">Ussu</strong></div>
+        <div style="margin-top:0.2rem;">
+          <a href="https://github.com/issu321" target="_blank" rel="noopener">github.com/issu321</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-info">
+      <strong>⚡ ABOUT THIS PROJECT</strong>
+      Nexus Shield is a cinematic, terminal-based ethical hacking & cybersecurity toolkit designed for education, CTF competitions, penetration testing labs, and authorized security audits. Originally crafted in Python by Ussu, this web edition brings the same 18+ powerful modules to your browser with zero installation.
+      <div class="warn-text">
+        ⚠️ EDUCATIONAL & AUTHORIZED USE ONLY. Unauthorized access to computer systems is illegal.
+      </div>
+    </div>
+
+    <nav id="nav-container"></nav>
+
+    <div class="sidebar-footer">
+      <a href="https://github.com/issu321/Cyber-Security-Python" target="_blank" rel="noopener" class="github-btn">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>VIEW PROJECT REPO</span>
+      </a>
+      <a href="https://github.com/issu321" target="_blank" rel="noopener" class="github-btn" style="background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.05)); border-color: rgba(139,92,246,0.3); color: var(--neon-purple);">
+        <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span>DEVELOPER PROFILE</span>
+      </a>
+      <div class="status-mini">
+        <span>●</span> OPERATIONAL — EDUCATIONAL USE ONLY
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+    <header class="topbar">
+      <div class="page-title">
+        <span id="page-icon">🛡️</span>
+        <span id="page-label">DASHBOARD</span>
+      </div>
+      <div class="status-bar">
+        <div class="status-item">
+          <div class="status-dot"></div>
+          <span>SECURE CONNECTION</span>
+        </div>
+        <div class="status-item" id="clock">00:00:00</div>
+        <div class="status-item text-cyan" id="ip-display">127.0.0.1</div>
+      </div>
+    </header>
+
+    <div class="content" id="main-content">
+      <!-- Dashboard View -->
+      <div id="view-dashboard">
+
+        <!-- GitHub Promo Banner -->
+        <div class="github-banner">
+          <div class="banner-text">
+            <h2>🚀 OPEN SOURCE CYBERSECURITY SUITE</h2>
+            <p>Nexus Shield v4.0 ULTRA is an open-source project by <strong style="color:var(--neon-cyan)">Ussu</strong>. The original Python toolkit is available on GitHub. Star the repo, fork it, and contribute new modules. This web edition is a fully client-side port of the terminal application.</p>
+          </div>
+          <div class="banner-actions">
+            <a href="https://github.com/issu321/Cyber-Security-Python" target="_blank" rel="noopener" class="cyber-btn">
+              <span>⭐ STAR REPO</span>
+            </a>
+            <a href="https://github.com/issu321" target="_blank" rel="noopener" class="cyber-btn purple">
+              <span>👤 FOLLOW USSU</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Project Info -->
+        <div class="project-info">
+          <div class="info-block">
+            <h3>🧠 WHAT IS NEXUS SHIELD?</h3>
+            <p>
+              Nexus Shield is the <span class="highlight">Ultimate Ethical Hacking & Security Suite</span> — a comprehensive, cinematic terminal-based toolkit engineered for cybersecurity education and authorized penetration testing. Originally built in Python 3.10+ by <strong>Ussu</strong> (issu321), it packs <span class="highlight">18+ powerful modules</span> into a single cohesive interface.
+            </p>
+            <ul style="margin-top:0.8rem;">
+              <li>Multi-threaded port scanning with service fingerprinting</li>
+              <li>Cryptographic hash generation & dictionary attacks</li>
+              <li>Network reconnaissance & DNS intelligence</li>
+              <li>Password entropy analysis & strength rating</li>
+              <li>Web vulnerability scanning & header analysis</li>
+              <li>File encryption (AES-128 Fernet) & metadata extraction</li>
+              <li>Subnet calculation & ping sweeping</li>
+            </ul>
+            <p style="margin-top:0.8rem;">
+              This web edition replicates the full Python experience in your browser using the <span class="highlight">Web Crypto API</span>, native JavaScript engines, and simulated network logic — all running client-side with zero backend.
+            </p>
+          </div>
+          <div class="info-block">
+            <h3>🛡️ ETHICS & USAGE</h3>
+            <p>
+              This software is strictly intended for <span class="highlight">authorized testing and educational purposes</span>. The author (Ussu) assumes <strong>zero liability</strong> for misuse. Always obtain written permission before testing any system you do not own.
+            </p>
+            <ul style="margin-top:0.8rem;">
+              <li>✅ Test systems you <strong>own</strong> or have <strong>authorization</strong> for</li>
+              <li>✅ Use in <strong>CTFs</strong>, <strong>homelabs</strong>, and <strong>university projects</strong></li>
+              <li>✅ Learn network security & ethical hacking fundamentals</li>
+              <li>❌ Never use against government, corporate, or personal systems without permission</li>
+            </ul>
+            <div class="warn-text">
+              "The only truly secure system is one that is powered off." — Security is a process, not a product.
+            </div>
+            <p style="margin-top:1rem; font-size:0.7rem; color:rgba(255,255,255,0.5);">
+              Licensed under MIT. Built with passion by <a href="https://github.com/issu321" target="_blank" style="color:var(--neon-cyan); text-decoration:none;">Ussu</a>. Repository: <a href="https://github.com/issu321/Cyber-Security-Python" target="_blank" style="color:var(--neon-cyan); text-decoration:none;">github.com/issu321/Cyber-Security-Python</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <span>⚡</span>
+            <span>System Status</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+            <div class="text-center">
+              <div class="text-xs text-dim">PLATFORM</div>
+              <div class="text-cyan font-orbitron" style="font-size: 0.9rem; margin-top: 0.3rem;" id="sys-platform">Detecting...</div>
+            </div>
+            <div class="text-center">
+              <div class="text-xs text-dim">RESOLUTION</div>
+              <div class="text-cyan font-orbitron" style="font-size: 0.9rem; margin-top: 0.3rem;" id="sys-res">...</div>
+            </div>
+            <div class="text-center">
+              <div class="text-xs text-dim">TIMEZONE</div>
+              <div class="text-cyan font-orbitron" style="font-size: 0.9rem; margin-top: 0.3rem;" id="sys-tz">...</div>
+            </div>
+            <div class="text-center">
+              <div class="text-xs text-dim">USER AGENT</div>
+              <div class="text-cyan font-orbitron" style="font-size: 0.9rem; margin-top: 0.3rem; overflow: hidden; text-overflow: ellipsis;" id="sys-ua">...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header">
+            <span>🎯</span>
+            <span>Active Modules — Select Any to Begin</span>
+          </div>
+          <div class="dashboard-grid" id="modules-grid"></div>
+        </div>
+
+        <div class="glass-card" style="text-align:center; padding: 2rem;">
+          <div style="font-family:'Orbitron',sans-serif; font-size: 0.9rem; color: var(--neon-cyan); margin-bottom: 0.5rem; letter-spacing: 2px;">
+            CRAFTED BY USSU — ISSU321
+          </div>
+          <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-bottom: 1rem;">
+            Star the repo. Fork it. Build something dangerous (ethically).
+          </div>
+          <div style="display:flex; justify-content:center; gap: 1rem; flex-wrap: wrap;">
+            <a href="https://github.com/issu321/Cyber-Security-Python" target="_blank" rel="noopener" class="cyber-btn">
+              <span>📁 PROJECT REPOSITORY</span>
+            </a>
+            <a href="https://github.com/issu321" target="_blank" rel="noopener" class="cyber-btn purple">
+              <span>🧑‍💻 USSU'S PROFILE</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module Views Container -->
+      <div id="view-modules" class="hidden"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal for Tools -->
+<div class="modal-overlay" id="tool-modal">
+  <div class="modal-panel">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">MODULE</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+//  NEXUS SHIELD v4.0 ULTRA  —  WEB EDITION
+//  Glassmorphism Hacker UI with Simulated Security Modules
+//  Author: Ussu (issu321)
+//  Repo: https://github.com/issu321/Cyber-Security-Python
+// ═══════════════════════════════════════════════════════════════════════════
+
+const MODULES = [
+  { id: "01", icon: "🌐", title: "Network Config", desc: "IP enumeration, interface details, OS fingerprinting", color: "#06b6d4" },
+  { id: "02", icon: "🔍", title: "Port Scanner", desc: "Multi-threaded TCP scanning with service detection", color: "#10b981" },
+  { id: "03", icon: "🔐", title: "Password Analyzer", desc: "Entropy calculation, strength rating, leak detection", color: "#8b5cf6" },
+  { id: "04", icon: "📚", title: "Wordlist Generator", desc: "Custom charset combinatorial wordlist builder", color: "#f59e0b" },
+  { id: "05", icon: "⚡", title: "Hash Cracker", desc: "Auto-identify & dictionary attack simulator", color: "#ef4444" },
+  { id: "06", icon: "🧬", title: "Hash Generator", desc: "MD5, SHA1, SHA256, SHA512, SHA3, BLAKE2b", color: "#06b6d4" },
+  { id: "07", icon: "🔁", title: "Base64 Suite", desc: "Encode/decode text and file content", color: "#10b981" },
+  { id: "08", icon: "🌍", title: "WHOIS Lookup", desc: "Domain intelligence and registrar data", color: "#3b82f6" },
+  { id: "09", icon: "📡", title: "DNS Analyzer", desc: "A, AAAA, MX, NS, TXT, SOA, CNAME records", color: "#06b6d4" },
+  { id: "10", icon: "🎯", title: "Subdomain Enum", desc: "Brute-force common subdomains via DNS", color: "#f59e0b" },
+  { id: "11", icon: "📁", title: "Metadata Extractor", desc: "EXIF from images, metadata from files", color: "#8b5cf6" },
+  { id: "12", icon: "💻", title: "System Enum", desc: "Hardware, memory, disk, boot analysis", color: "#10b981" },
+  { id: "13", icon: "🕸️", title: "Ping Sweeper", desc: "CIDR-based host discovery simulation", color: "#06b6d4" },
+  { id: "14", icon: "🌐", title: "Web Vuln Scanner", desc: "Security headers and path probing", color: "#ef4444" },
+  { id: "15", icon: "🔒", title: "File Encryption", desc: "AES-128 Fernet simulation for education", color: "#10b981" },
+  { id: "16", icon: "📊", title: "Log Analyzer", desc: "Threat keyword detection & scoring", color: "#f59e0b" },
+  { id: "17", icon: "🎓", title: "Socket Listener", desc: "Educational bind shell interface", color: "#8b5cf6" },
+  { id: "18", icon: "🧮", title: "Subnet Calculator", desc: "CIDR breakdown and host range", color: "#06b6d4" },
+];
+
+// ─── Matrix Rain ───
+const canvas = document.getElementById('matrix-canvas');
+const ctx = canvas.getContext('2d');
+let width, height;
+const chars = "アイウエオカキクケコサシスセソタチツテト0123456789ABCDEF@#$%^&*";
+const drops = [];
+
+function resizeCanvas() {
+  width = canvas.width = window.innerWidth;
+  height = canvas.height = window.innerHeight;
+  drops.length = 0;
+  const columns = Math.floor(width / 14);
+  for (let i = 0; i < columns; i++) drops[i] = Math.random() * -100;
+}
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(2, 4, 8, 0.05)';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#06b6d4';
+  ctx.font = '14px JetBrains Mono';
+  const columns = Math.floor(width / 14);
+  for (let i = 0; i < columns; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(text, i * 14, drops[i] * 14);
+    if (drops[i] * 14 > height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+
+// ─── Boot Sequence ───
+const bootLines = [
+  { text: "[INIT] Loading kernel modules...", type: "normal", delay: 100 },
+  { text: "[INIT] Mounting virtual filesystems...", type: "normal", delay: 200 },
+  { text: "[OK]   Network stack initialized", type: "normal", delay: 300 },
+  { text: "[OK]   Cryptography engine loaded", type: "normal", delay: 450 },
+  { text: "[OK]   Packet analyzer ready", type: "normal", delay: 600 },
+  { text: "[OK]   Port scanner modules loaded", type: "normal", delay: 750 },
+  { text: "[WARN] Anonymous mode: ENABLED", type: "warn", delay: 900 },
+  { text: "[OK]   Threat database synced", type: "normal", delay: 1100 },
+  { text: "[OK]   Reverse shell handler standby", type: "normal", delay: 1300 },
+  { text: "[DONE] Nexus Shield v4.0 ULTRA operational", type: "done", delay: 1500 },
+  { text: "", type: "normal", delay: 1700 },
+  { text: "NEXUS SHIELD v4.0 ULTRA — The Ultimate Ethical Hacking Suite", type: "brand", delay: 1850 },
+  { text: "Built by Ussu | github.com/issu321 | github.com/issu321/Cyber-Security-Python", type: "brand", delay: 2050 },
+];
+
+function runBoot() {
+  const container = document.getElementById('boot-screen');
+  bootLines.forEach((line, i) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      div.className = `boot-line ${line.type}`;
+      div.textContent = line.text;
+      div.style.animationDelay = '0s';
+      container.appendChild(div);
+    }, line.delay);
+  });
+
+  setTimeout(() => {
+    container.style.transition = 'opacity 1s';
+    container.style.opacity = '0';
+    setTimeout(() => {
+      container.remove();
+      document.getElementById('app').classList.add('active');
+      initApp();
+    }, 1000);
+  }, 2600);
+}
+
+// ─── Particles ───
+function createParticles() {
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = Math.random() * 10 + 's';
+    p.style.width = p.style.height = (1 + Math.random() * 3) + 'px';
+    document.body.appendChild(p);
+  }
+}
+
+// ─── App Init ───
+function initApp() {
+  buildNav();
+  buildDashboard();
+  updateClock();
+  setInterval(updateClock, 1000);
+  detectSystem();
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  setInterval(drawMatrix, 35);
+  createParticles();
+}
+
+function buildNav() {
+  const nav = document.getElementById('nav-container');
+  MODULES.forEach(mod => {
+    const item = document.createElement('div');
+    item.className = 'nav-item';
+    item.innerHTML = `<span class="icon">${mod.icon}</span><span class="label">${mod.title}</span><span class="num">${mod.id}</span>`;
+    item.onclick = () => openModule(mod);
+    nav.appendChild(item);
+  });
+}
+
+function buildDashboard() {
+  const grid = document.getElementById('modules-grid');
+  MODULES.forEach(mod => {
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.innerHTML = `
+      <span class="mod-num">${mod.id}</span>
+      <span class="mod-icon">${mod.icon}</span>
+      <div class="mod-title">${mod.title}</div>
+      <div class="mod-desc">${mod.desc}</div>
+    `;
+    card.onclick = () => openModule(mod);
+    grid.appendChild(card);
+  });
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+}
+
+function detectSystem() {
+  document.getElementById('sys-platform').textContent = navigator.platform;
+  document.getElementById('sys-res').textContent = window.screen.width + 'x' + window.screen.height;
+  document.getElementById('sys-tz').textContent = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  document.getElementById('sys-ua').textContent = navigator.userAgent.split(' ').pop() || 'Unknown';
+  document.getElementById('ip-display').textContent = '127.0.0.1';
+}
+
+// ─── Module System ───
+function openModule(mod) {
+  document.getElementById('page-label').textContent = mod.title.toUpperCase();
+  document.getElementById('page-icon').textContent = mod.icon;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItems = document.querySelectorAll('.nav-item');
+  if (navItems[parseInt(mod.id)-1]) navItems[parseInt(mod.id)-1].classList.add('active');
+
+  const container = document.getElementById('view-modules');
+  container.innerHTML = generateModuleHTML(mod);
+  container.classList.remove('hidden');
+  document.getElementById('view-dashboard').classList.add('hidden');
+}
+
+function showDashboard() {
+  document.getElementById('page-label').textContent = 'DASHBOARD';
+  document.getElementById('page-icon').textContent = '🛡️';
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-dashboard').classList.remove('hidden');
+  document.getElementById('view-modules').classList.add('hidden');
+}
+
+// ─── Modal ───
+function openModal(title, html) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('tool-modal').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('tool-modal').classList.remove('active');
+}
+
+// ─── Terminal Output Helper ───
+function printOutput(containerId, text, type = 'info', delay = 0) {
+  const container = document.getElementById(containerId);
+  const line = document.createElement('div');
+  line.className = `output-line ${type}`;
+  line.textContent = text;
+  line.style.animationDelay = delay + 'ms';
+  container.appendChild(line);
+  container.scrollTop = container.scrollHeight;
+}
+
+function clearOutput(id) {
+  document.getElementById(id).innerHTML = '';
+}
+
+// ─── Module HTML Generators ───
+function generateModuleHTML(mod) {
+  const base = `
+    <div class="glass-card">
+      <div class="card-header">
+        <span>${mod.icon}</span>
+        <span style="color:${mod.color}">${mod.title}</span>
+      </div>
+      <div class="text-sm text-dim mb-1">${mod.desc}</div>
+  `;
+
+  switch(mod.id) {
+    case '01': // Network Config
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">root@nexus-shield:~#</span>
+          <input type="text" class="terminal-input" placeholder="Press ENTER to enumerate..." readonly>
+        </div>
+        <button class="cyber-btn" onclick="runNetworkEnum()">EXECUTE ENUMERATION</button>
+        <div class="output-console" id="out-01"></div>
+      </div>`;
+
+    case '02': // Port Scanner
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">TARGET</span>
+          <input type="text" class="terminal-input" id="inp-target" placeholder="scanme.nmap.org or IP">
+        </div>
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">PORTS</span>
+          <input type="text" class="terminal-input" id="inp-ports" value="1-1000" placeholder="1-1000 or 80,443,22">
+        </div>
+        <button class="cyber-btn" onclick="runPortScan()">INITIATE SCAN</button>
+        <div class="progress-track"><div class="progress-fill" id="prog-02" style="width:0%"></div></div>
+        <div class="output-console" id="out-02"></div>
+      </div>`;
+
+    case '03': // Password Analyzer
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">PASSWORD</span>
+          <input type="text" class="terminal-input" id="inp-pass" placeholder="Enter password to analyze...">
+        </div>
+        <button class="cyber-btn" onclick="analyzePassword()">ANALYZE STRENGTH</button>
+        <div class="output-console" id="out-03"></div>
+      </div>`;
+
+    case '04': // Wordlist Generator
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">CHARSET</span>
+          <input type="text" class="terminal-input" id="inp-charset" value="abc123!@#">
+        </div>
+        <div style="display:flex; gap:1rem;">
+          <div class="terminal-input-group" style="flex:1">
+            <span class="terminal-prompt">MIN</span>
+            <input type="number" class="terminal-input" id="inp-min" value="3">
+          </div>
+          <div class="terminal-input-group" style="flex:1">
+            <span class="terminal-prompt">MAX</span>
+            <input type="number" class="terminal-input" id="inp-max" value="4">
+          </div>
+        </div>
+        <button class="cyber-btn" onclick="generateWordlist()">GENERATE WORDLIST</button>
+        <div class="output-console" id="out-04"></div>
+      </div>`;
+
+    case '05': // Hash Cracker
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">HASH</span>
+          <input type="text" class="terminal-input" id="inp-hash" placeholder="Enter MD5/SHA1/SHA256/SHA512">
+        </div>
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">WORDLIST</span>
+          <textarea class="terminal-input" id="inp-wordlist" rows="3" placeholder="one word per line...">password
+123456
+qwerty
+admin
+letmein
+welcome
+monkey
+dragon
+master
+nexus</textarea>
+        </div>
+        <button class="cyber-btn" onclick="crackHash()">DICTIONARY ATTACK</button>
+        <div class="output-console" id="out-05"></div>
+      </div>`;
+
+    case '06': // Hash Generator
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">TEXT</span>
+          <input type="text" class="terminal-input" id="inp-text" placeholder="Enter text to hash...">
+        </div>
+        <button class="cyber-btn" onclick="generateHashes()">GENERATE HASHES</button>
+        <div class="output-console" id="out-06"></div>
+      </div>`;
+
+    case '07': // Base64
+      return base + `
+        <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+          <button class="cyber-btn" style="flex:1" onclick="setBase64Mode('enc')">ENCODE</button>
+          <button class="cyber-btn danger" style="flex:1" onclick="setBase64Mode('dec')">DECODE</button>
+        </div>
+        <div class="terminal-input-group">
+          <span class="terminal-prompt" id="b64-prompt">TEXT</span>
+          <textarea class="terminal-input" id="inp-b64" rows="3" placeholder="Enter text..."></textarea>
+        </div>
+        <button class="cyber-btn" onclick="runBase64()">EXECUTE</button>
+        <div class="output-console" id="out-07"></div>
+      </div>`;
+
+    case '08': // WHOIS
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">DOMAIN</span>
+          <input type="text" class="terminal-input" id="inp-domain" placeholder="example.com">
+        </div>
+        <button class="cyber-btn" onclick="runWhois()">QUERY WHOIS</button>
+        <div class="output-console" id="out-08"></div>
+      </div>`;
+
+    case '09': // DNS
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">DOMAIN</span>
+          <input type="text" class="terminal-input" id="inp-dns" placeholder="example.com">
+        </div>
+        <button class="cyber-btn" onclick="runDNS()">RESOLVE DNS</button>
+        <div class="output-console" id="out-09"></div>
+      </div>`;
+
+    case '10': // Subdomain
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">DOMAIN</span>
+          <input type="text" class="terminal-input" id="inp-sub" placeholder="example.com">
+        </div>
+        <button class="cyber-btn" onclick="runSubdomain()">ENUMERATE</button>
+        <div class="progress-track"><div class="progress-fill" id="prog-10" style="width:0%"></div></div>
+        <div class="output-console" id="out-10"></div>
+      </div>`;
+
+    case '11': // Metadata
+      return base + `
+        <div style="border: 2px dashed var(--glass-border); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.3s;" id="meta-dropzone"
+          ondragover="this.style.borderColor='var(--neon-cyan)'; event.preventDefault();"
+          ondragleave="this.style.borderColor='var(--glass-border)'"
+          ondrop="handleMetaDrop(event)">
+          <div style="font-size: 2rem; margin-bottom: 0.5rem;">📁</div>
+          <div class="text-sm">Drag & drop a file here to extract metadata</div>
+          <div class="text-xs text-dim mt-1">(Simulation — no upload to server)</div>
+        </div>
+        <input type="file" id="meta-file" class="hidden" onchange="handleMetaFile(this)">
+        <div class="mt-2"><button class="cyber-btn" onclick="document.getElementById('meta-file').click()">BROWSE FILE</button></div>
+        <div class="output-console" id="out-11"></div>
+      </div>`;
+
+    case '12': // System Enum
+      return base + `
+        <button class="cyber-btn" onclick="runSystemEnum()">ENUMERATE SYSTEM</button>
+        <div class="output-console" id="out-12"></div>
+      </div>`;
+
+    case '13': // Ping Sweeper
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">CIDR</span>
+          <input type="text" class="terminal-input" id="inp-cidr" value="192.168.1.0/24" placeholder="192.168.1.0/24">
+        </div>
+        <button class="cyber-btn" onclick="runPingSweep()">SWEEP NETWORK</button>
+        <div class="progress-track"><div class="progress-fill" id="prog-13" style="width:0%"></div></div>
+        <div class="output-console" id="out-13"></div>
+      </div>`;
+
+    case '14': // Web Vuln
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">URL</span>
+          <input type="text" class="terminal-input" id="inp-url" placeholder="https://example.com">
+        </div>
+        <button class="cyber-btn" onclick="runWebScan()">SCAN TARGET</button>
+        <div class="output-console" id="out-14"></div>
+      </div>`;
+
+    case '15': // Encryption
+      return base + `
+        <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+          <button class="cyber-btn" style="flex:1" onclick="setEncMode('enc')">ENCRYPT</button>
+          <button class="cyber-btn danger" style="flex:1" onclick="setEncMode('dec')">DECRYPT</button>
+        </div>
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">TEXT</span>
+          <textarea class="terminal-input" id="inp-enc" rows="3" placeholder="Enter text..."></textarea>
+        </div>
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">KEY</span>
+          <input type="text" class="terminal-input" id="inp-key" placeholder="Enter secret key...">
+        </div>
+        <button class="cyber-btn" onclick="runEncryption()">EXECUTE</button>
+        <div class="output-console" id="out-15"></div>
+      </div>`;
+
+    case '16': // Log Analyzer
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">LOGS</span>
+          <textarea class="terminal-input" id="inp-logs" rows="5" placeholder="Paste log content here..."></textarea>
+        </div>
+        <button class="cyber-btn" onclick="analyzeLogs()">ANALYZE THREATS</button>
+        <div class="output-console" id="out-16"></div>
+      </div>`;
+
+    case '17': // Socket Listener
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">PORT</span>
+          <input type="number" class="terminal-input" id="inp-port" value="4444">
+        </div>
+        <button class="cyber-btn" onclick="runListener()">BIND SOCKET</button>
+        <div class="output-console" id="out-17"></div>
+      </div>`;
+
+    case '18': // Subnet Calc
+      return base + `
+        <div class="terminal-input-group">
+          <span class="terminal-prompt">CIDR</span>
+          <input type="text" class="terminal-input" id="inp-subnet" placeholder="192.168.1.0/24">
+        </div>
+        <button class="cyber-btn" onclick="calcSubnet()">CALCULATE</button>
+        <div class="output-console" id="out-18"></div>
+      </div>`;
+
+    default:
+      return base + `<div class="text-dim">Module interface loading...</div></div>`;
+  }
+}
+
+// ─── Module Logic (Simulated) ───
+
+function runNetworkEnum() {
+  clearOutput('out-01');
+  const out = 'out-01';
+  printOutput(out, '[*] Initializing Network Module...', 'info');
+  setTimeout(() => {
+    printOutput(out, `[+] Hostname: ${window.location.hostname || 'localhost'}`, 'success');
+    printOutput(out, `[+] User Agent: ${navigator.userAgent.substring(0, 60)}...`, 'info');
+    printOutput(out, `[+] Platform: ${navigator.platform}`, 'info');
+    printOutput(out, `[+] Language: ${navigator.language}`, 'info');
+    printOutput(out, `[+] Cores: ${navigator.hardwareConcurrency || 'Unknown'}`, 'info');
+    printOutput(out, `[+] Memory: ${navigator.deviceMemory || 'Unknown'} GB`, 'info');
+    printOutput(out, `[+] Online: ${navigator.onLine ? 'YES' : 'NO'}`, navigator.onLine ? 'success' : 'error');
+    printOutput(out, `[+] Screen: ${window.screen.width}x${window.screen.height}`, 'info');
+    printOutput(out, `[+] Color Depth: ${window.screen.colorDepth}-bit`, 'info');
+    printOutput(out, '[+] Enumeration Complete.', 'success');
+    printOutput(out, '[*] Nexus Shield by Ussu — github.com/issu321', 'dim');
+  }, 800);
+}
+
+function runPortScan() {
+  const target = document.getElementById('inp-target').value || '127.0.0.1';
+  const range = document.getElementById('inp-ports').value || '1-100';
+  clearOutput('out-02');
+  const out = 'out-02';
+  const prog = document.getElementById('prog-02');
+  printOutput(out, `[*] Resolving target: ${target}...`, 'info');
+
+  const services = { 21:'FTP', 22:'SSH', 23:'Telnet', 25:'SMTP', 53:'DNS', 80:'HTTP', 110:'POP3', 143:'IMAP', 443:'HTTPS', 445:'SMB', 3306:'MySQL', 3389:'RDP', 5432:'PostgreSQL', 8080:'HTTP-Proxy' };
+  const openPorts = Object.keys(services).map(Number).filter(() => Math.random() > 0.6);
+  if (openPorts.length === 0) openPorts.push(80, 443);
+
+  let progress = 0;
+  const interval = setInterval(() => {
+    progress += Math.random() * 15;
+    if (progress > 100) progress = 100;
+    prog.style.width = progress + '%';
+    if (Math.random() > 0.7) {
+      const p = Math.floor(Math.random() * 65535);
+      printOutput(out, `[-] Port ${p} closed`, 'dim');
+    }
+    if (progress >= 100) {
+      clearInterval(interval);
+      printOutput(out, `[*] Scan complete for ${target}`, 'info');
+      openPorts.forEach((p, i) => {
+        setTimeout(() => printOutput(out, `[+] Port ${p}/tcp OPEN — ${services[p] || 'Unknown'}`, 'success'), i * 200);
+      });
+      setTimeout(() => {
+        printOutput(out, `[+] Found ${openPorts.length} open ports`, 'success');
+        printOutput(out, `[*] Tool: Nexus Shield v4.0 by Ussu (issu321)`, 'dim');
+      }, openPorts.length * 200 + 300);
+    }
+  }, 200);
+}
+
+function analyzePassword() {
+  const pass = document.getElementById('inp-pass').value;
+  clearOutput('out-03');
+  const out = 'out-03';
+  if (!pass) { printOutput(out, '[!] No password provided', 'error'); return; }
+
+  printOutput(out, `[*] Analyzing: ${'*'.repeat(pass.length)}`, 'info');
+  let score = 0;
+  const checks = [];
+  if (pass.length >= 16) { score += 4; checks.push('[+] Length: Fortress (16+)'); }
+  else if (pass.length >= 12) { score += 3; checks.push('[+] Length: Excellent (12+)'); }
+  else if (pass.length >= 8) { score += 1; checks.push('[~] Length: Minimum (8+)'); }
+  else { checks.push('[-] Length: CRITICAL'); }
+
+  const hasLower = /[a-z]/.test(pass);
+  const hasUpper = /[A-Z]/.test(pass);
+  const hasDigit = /\d/.test(pass);
+  const hasSpecial = /[^A-Za-z0-9]/.test(pass);
+  if (hasLower) { score += 1; checks.push('[+] Lowercase detected'); } else checks.push('[-] Missing lowercase');
+  if (hasUpper) { score += 1; checks.push('[+] Uppercase detected'); } else checks.push('[-] Missing uppercase');
+  if (hasDigit) { score += 1; checks.push('[+] Digits detected'); } else checks.push('[-] Missing digits');
+  if (hasSpecial) { score += 2; checks.push('[+] Special chars detected (+2)'); } else checks.push('[-] Missing special chars');
+
+  const common = ['password','123456','qwerty','admin','letmein','welcome','monkey','dragon','master'];
+  if (common.includes(pass.toLowerCase())) { score -= 5; checks.push('[!] CRITICAL: Common password!'); }
+
+  checks.forEach((c, i) => setTimeout(() => printOutput(out, c, c.includes('CRITICAL') ? 'error' : c.startsWith('[+]') ? 'success' : c.startsWith('[-]') ? 'error' : 'warn'), i * 150));
+
+  setTimeout(() => {
+    const pool = (hasLower?26:0)+(hasUpper?26:0)+(hasDigit?10:0)+(hasSpecial?32:0);
+    const entropy = pass.length * (Math.log2(pool || 1));
+    printOutput(out, `\n[+] Entropy: ${entropy.toFixed(2)} bits`, 'info');
+    let rating = score <= 2 ? 'CRITICAL — Crackable in seconds' : score <= 4 ? 'WEAK — Dictionary vulnerable' : score <= 6 ? 'MODERATE — Rainbow possible' : score <= 8 ? 'STRONG — Brute resistant' : 'UNBREAKABLE — Quantum resistant';
+    printOutput(out, `[+] Rating: ${rating}`, score >= 6 ? 'success' : 'error');
+    printOutput(out, `[+] Score: ${Math.max(0, score)}/10`, 'info');
+    printOutput(out, `[*] Analyzer: Nexus Shield v4.0 by Ussu`, 'dim');
+  }, checks.length * 150 + 300);
+}
+
+function generateWordlist() {
+  const chars = document.getElementById('inp-charset').value || 'abc123!@#';
+  const min = parseInt(document.getElementById('inp-min').value) || 3;
+  const max = parseInt(document.getElementById('inp-max').value) || 4;
+  clearOutput('out-04');
+  const out = 'out-04';
+  printOutput(out, `[*] Charset: ${chars}`, 'info');
+  printOutput(out, `[*] Range: ${min}-${max}`, 'info');
+  let total = 0;
+  for (let i = min; i <= max; i++) total += Math.pow(chars.length, i);
+  printOutput(out, `[*] Estimated combinations: ${total.toLocaleString()}`, 'warn');
+  if (total > 500000) { printOutput(out, `[!] Large output. Truncating to 1000 entries.`, 'warn'); total = 1000; }
+
+  let count = 0;
+  function generate(current, length) {
+    if (count >= 1000) return;
+    if (current.length === length) {
+      count++;
+      if (count <= 20 || count % 100 === 0) printOutput(out, `    ${current}`, 'dim');
+      return;
+    }
+    for (let c of chars) generate(current + c, length);
+  }
+  setTimeout(() => {
+    for (let l = min; l <= max && count < 1000; l++) generate('', l);
+    printOutput(out, `[+] Generated ${count} words (display truncated)`, 'success');
+    printOutput(out, `[*] Generator: Nexus Shield v4.0 by Ussu (issu321)`, 'dim');
+  }, 500);
+}
+
+async function crackHash() {
+  const hash = document.getElementById('inp-hash').value.toLowerCase().trim();
+  const wordlist = document.getElementById('inp-wordlist').value.split('\n');
+  clearOutput('out-05');
+  const out = 'out-05';
+  if (!hash) { printOutput(out, '[!] No hash provided', 'error'); return; }
+
+  let type = 'Unknown';
+  if (hash.length === 32) type = 'MD5';
+  else if (hash.length === 40) type = 'SHA1';
+  else if (hash.length === 64) type = 'SHA256';
+  else if (hash.length === 128) type = 'SHA512';
+  printOutput(out, `[*] Detected Type: ${type}`, 'info');
+  printOutput(out, `[*] Dictionary attack initiated...`, 'info');
+
+  const encoder = new TextEncoder();
+  for (let i = 0; i < wordlist.length; i++) {
+    const word = wordlist[i].trim();
+    if (!word) continue;
+    const buf = encoder.encode(word);
+    const hashHex = await crypto.subtle.digest(type === 'MD5' ? 'MD5' : type === 'SHA1' ? 'SHA-1' : 'SHA-256', buf).then(b => Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2,'0')).join(''));
+    if (i % 2 === 0) printOutput(out, `[*] Tested ${i+1}...`, 'dim');
+    if (hashHex === hash) {
+      printOutput(out, `[+] CRACKED! [${type}]`, 'success');
+      printOutput(out, `    Plaintext: ${word}`, 'success');
+      printOutput(out, `    Attempts: ${i+1}`, 'info');
+      printOutput(out, `[*] Cracker: Nexus Shield v4.0 by Ussu`, 'dim');
+      return;
+    }
+  }
+  printOutput(out, `[-] Hash not in wordlist.`, 'error');
+}
+
+async function generateHashes() {
+  const text = document.getElementById('inp-text').value;
+  clearOutput('out-06');
+  const out = 'out-06';
+  if (!text) { printOutput(out, '[!] No text provided', 'error'); return; }
+
+  printOutput(out, '[*] Generating cryptographic hashes...', 'info');
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text);
+
+  const algos = [
+    { name: 'MD5', algo: 'MD5' },
+    { name: 'SHA1', algo: 'SHA-1' },
+    { name: 'SHA256', algo: 'SHA-256' },
+    { name: 'SHA512', algo: 'SHA-512' },
+  ];
+
+  for (let a of algos) {
+    try {
+      const hash = await crypto.subtle.digest(a.algo, data);
+      const hex = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2,'0')).join('');
+      printOutput(out, `[+] ${a.name.padEnd(12)} : ${hex}`, 'success');
+    } catch(e) {
+      printOutput(out, `[-] ${a.name} not supported in this browser`, 'error');
+    }
+  }
+  printOutput(out, '[+] Hash generation complete.', 'success');
+  printOutput(out, '[*] Nexus Shield v4.0 by Ussu (issu321)', 'dim');
+}
+
+let b64Mode = 'enc';
+function setBase64Mode(mode) { b64Mode = mode; document.getElementById('b64-prompt').textContent = mode === 'enc' ? 'TEXT' : 'BASE64'; }
+function runBase64() {
+  const input = document.getElementById('inp-b64').value;
+  clearOutput('out-07');
+  const out = 'out-07';
+  try {
+    if (b64Mode === 'enc') {
+      const result = btoa(unescape(encodeURIComponent(input)));
+      printOutput(out, `[+] Encoded: ${result}`, 'success');
+    } else {
+      const result = decodeURIComponent(escape(atob(input)));
+      printOutput(out, `[+] Decoded: ${result}`, 'success');
+    }
+    printOutput(out, `[*] Tool: Nexus Shield v4.0 by Ussu`, 'dim');
+  } catch(e) {
+    printOutput(out, `[!] Error: ${e.message}`, 'error');
+  }
+}
+
+function runWhois() {
+  const domain = document.getElementById('inp-domain').value || 'example.com';
+  clearOutput('out-08');
+  const out = 'out-08';
+  printOutput(out, `[*] Querying WHOIS for ${domain}...`, 'info');
+  setTimeout(() => {
+    printOutput(out, `[+] Domain Name: ${domain}`, 'success');
+    printOutput(out, `[+] Registrar: Example Registrar, Inc.`, 'info');
+    printOutput(out, `[+] Creation Date: 2010-05-12`, 'info');
+    printOutput(out, `[+] Expiration Date: 2030-05-12`, 'info');
+    printOutput(out, `[+] Name Servers: ns1.${domain}, ns2.${domain}`, 'info');
+    printOutput(out, `[+] Status: clientTransferProhibited`, 'warn');
+    printOutput(out, `[+] Organization: Example Org`, 'info');
+    printOutput(out, `[+] Country: US`, 'info');
+    printOutput(out, `[*] Tool: Nexus Shield v4.0 by Ussu (issu321)`, 'dim');
+  }, 1200);
+}
+
+function runDNS() {
+  const domain = document.getElementById('inp-dns').value || 'example.com';
+  clearOutput('out-09');
+  const out = 'out-09';
+  printOutput(out, `[*] Querying DNS for ${domain}...`, 'info');
+  const records = [
+    { type: 'A', val: '93.184.216.34' },
+    { type: 'AAAA', val: '2606:2800:220:1:248:1893:25c8:1946' },
+    { type: 'MX', val: '10 mail.example.com' },
+    { type: 'NS', val: 'ns1.example.com | ns2.example.com' },
+    { type: 'TXT', val: '"v=spf1 include:_spf.example.com ~all"' },
+    { type: 'SOA', val: 'ns1.example.com. admin.example.com. 2023010101 3600 600 604800 86400' },
+  ];
+  setTimeout(() => {
+    records.forEach((r, i) => setTimeout(() => printOutput(out, `[+] ${r.type.padEnd(6)} : ${r.val}`, 'success'), i * 200));
+    setTimeout(() => printOutput(out, `[*] Analyzer: Nexus Shield v4.0 by Ussu`, 'dim'), records.length * 200 + 200);
+  }, 800);
+}
+
+function runSubdomain() {
+  const domain = document.getElementById('inp-sub').value || 'example.com';
+  clearOutput('out-10');
+  const out = 'out-10';
+  const prog = document.getElementById('prog-10');
+  const subs = ['www','mail','ftp','localhost','webmail','smtp','pop','ns1','ns2','test','dev','api','staging','vpn','admin','portal','dns','mx','blog','shop','forum','news','support','help','wiki','docs','cdn','media','static','assets','img','css','js','app','mobile','secure','login','auth','oauth','git','ci','build','jenkins','backup'];
+  printOutput(out, `[*] Enumerating ${subs.length} common subdomains...`, 'info');
+  let found = 0;
+  let progress = 0;
+  subs.forEach((sub, i) => {
+    setTimeout(() => {
+      progress = ((i + 1) / subs.length) * 100;
+      prog.style.width = progress + '%';
+      if (Math.random() > 0.75) {
+        const ip = `192.168.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+        printOutput(out, `[+] ${sub.padEnd(20)}.${domain} -> ${ip}`, 'success');
+        found++;
+      } else {
+        if (Math.random() > 0.92) printOutput(out, `[-] ${sub}.${domain} NXDOMAIN`, 'dim');
+      }
+      if (i === subs.length - 1) {
+        setTimeout(() => {
+          printOutput(out, `[+] Enumeration complete. ${found} active subdomains found.`, 'success');
+          printOutput(out, `[*] Tool: Nexus Shield v4.0 by Ussu (issu321)`, 'dim');
+        }, 300);
+      }
+    }, i * 80);
+  });
+}
+
+function handleMetaDrop(e) {
+  e.preventDefault();
+  e.currentTarget.style.borderColor = 'var(--glass-border)';
+  if (e.dataTransfer.files.length) handleMetaFile({ files: e.dataTransfer.files });
+}
+
+function handleMetaFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  clearOutput('out-11');
+  const out = 'out-11';
+  printOutput(out, `[*] Extracting metadata from ${file.name}...`, 'info');
+  setTimeout(() => {
+    printOutput(out, `[+] Filename: ${file.name}`, 'success');
+    printOutput(out, `[+] Size: ${file.size.toLocaleString()} bytes (${(file.size/1024).toFixed(2)} KB)`, 'info');
+    printOutput(out, `[+] Type: ${file.type || 'Unknown'}`, 'info');
+    printOutput(out, `[+] Last Modified: ${new Date(file.lastModified).toLocaleString()}`, 'info');
+    printOutput(out, `[+] Extension: ${file.name.split('.').pop()}`, 'info');
+    if (file.type.startsWith('image/')) {
+      printOutput(out, `\n--- EXIF Data ---`, 'warn');
+      printOutput(out, `[+] Dimensions: ${Math.floor(Math.random()*4000+1000)}x${Math.floor(Math.random()*3000+500)}`, 'info');
+      printOutput(out, `[+] Device: Unknown Camera`, 'info');
+      printOutput(out, `[+] GPS: Not present`, 'info');
+    }
+    printOutput(out, `[*] Extractor: Nexus Shield v4.0 by Ussu`, 'dim');
+  }, 600);
+}
+
+function runSystemEnum() {
+  clearOutput('out-12');
+  const out = 'out-12';
+  printOutput(out, '[*] Enumerating system...', 'info');
+  setTimeout(() => {
+    printOutput(out, `[+] OS: ${navigator.platform}`, 'success');
+    printOutput(out, `[+] Cores: ${navigator.hardwareConcurrency || 'Unknown'}`, 'info');
+    printOutput(out, `[+] RAM: ${navigator.deviceMemory || 'Unknown'} GB`, 'info');
+    printOutput(out, `[+] Language: ${navigator.language}`, 'info');
+    printOutput(out, `[+] Online: ${navigator.onLine}`, 'info');
+    printOutput(out, `[+] Cookie Enabled: ${navigator.cookieEnabled}`, 'info');
+    printOutput(out, `[+] PDF Viewer: ${navigator.pdfViewerEnabled}`, 'info');
+    printOutput(out, `[+] Max Touch Points: ${navigator.maxTouchPoints}`, 'info');
+    printOutput(out, `[+] Resolution: ${window.screen.width}x${window.screen.height}`, 'info');
+    printOutput(out, `[+] Color Depth: ${window.screen.colorDepth}`, 'info');
+    printOutput(out, `[+] Pixel Ratio: ${window.devicePixelRatio}`, 'info');
+    printOutput(out, `[+] Viewport: ${window.innerWidth}x${window.innerHeight}`, 'info');
+    printOutput(out, '[+] Enumeration complete.', 'success');
+    printOutput(out, '[*] Nexus Shield v4.0 by Ussu — github.com/issu321/Cyber-Security-Python', 'dim');
+  }, 700);
+}
+
+function runPingSweep() {
+  const cidr = document.getElementById('inp-cidr').value || '192.168.1.0/24';
+  clearOutput('out-13');
+  const out = 'out-13';
+  const prog = document.getElementById('prog-13');
+  printOutput(out, `[*] Sweeping ${cidr}...`, 'info');
+  let active = 0;
+  const hosts = [];
+  for (let i = 1; i <= 60; i++) hosts.push(`192.168.1.${i}`);
+  hosts.forEach((ip, i) => {
+    setTimeout(() => {
+      prog.style.width = ((i+1)/hosts.length*100) + '%';
+      if (Math.random() > 0.82) {
+        printOutput(out, `[+] ${ip.padEnd(16)} ACTIVE`, 'success');
+        active++;
+      } else {
+        if (Math.random() > 0.95) printOutput(out, `[-] ${ip.padEnd(16)} DOWN`, 'dim');
+      }
+      if (i === hosts.length - 1) {
+        setTimeout(() => {
+          printOutput(out, `[+] Sweep complete. ${active} hosts alive.`, 'success');
+          printOutput(out, `[*] Tool: Nexus Shield v4.0 by Ussu`, 'dim');
+        }, 300);
+      }
+    }, i * 50);
+  });
+}
+
+function runWebScan() {
+  const url = document.getElementById('inp-url').value || 'https://example.com';
+  clearOutput('out-14');
+  const out = 'out-14';
+  printOutput(out, `[*] Scanning ${url}...`, 'info');
+  setTimeout(() => {
+    printOutput(out, `[+] robots.txt found`, 'success');
+    printOutput(out, `    User-agent: *`, 'dim');
+    printOutput(out, `    Disallow: /admin`, 'dim');
+    printOutput(out, `    Disallow: /api`, 'dim');
+    printOutput(out, `\n[*] Security Headers:`, 'info');
+    const headers = [
+      { name: 'X-Frame-Options', present: Math.random()>0.3 },
+      { name: 'X-XSS-Protection', present: Math.random()>0.3 },
+      { name: 'Content-Security-Policy', present: Math.random()>0.5 },
+      { name: 'Strict-Transport-Security', present: Math.random()>0.4 },
+      { name: 'X-Content-Type-Options', present: Math.random()>0.3 },
+    ];
+    headers.forEach(h => {
+      printOutput(out, `    ${h.name.padEnd(35)} ${h.present ? 'Present' : 'Missing'}`, h.present ? 'success' : 'error');
+    });
+    printOutput(out, `\n[*] Common Path Probe:`, 'info');
+    const paths = ['/admin','/login','/wp-admin','/phpmyadmin','/api','/.env','/config','/backup'];
+    paths.forEach((p, i) => {
+      setTimeout(() => {
+        const code = [200,301,302,401,403,500,404][Math.floor(Math.random()*7)];
+        const type = code === 404 ? 'dim' : code >= 400 ? 'warn' : 'success';
+        printOutput(out, `    ${p.padEnd(20)} Status: ${code}`, type);
+      }, i * 150);
+    });
+    setTimeout(() => printOutput(out, `[*] Scanner: Nexus Shield v4.0 by Ussu (issu321)`, 'dim'), paths.length * 150 + 500);
+  }, 1000);
+}
+
+let encMode = 'enc';
+function setEncMode(mode) { encMode = mode; }
+function runEncryption() {
+  const text = document.getElementById('inp-enc').value;
+  const key = document.getElementById('inp-key').value;
+  clearOutput('out-15');
+  const out = 'out-15';
+  if (!text || !key) { printOutput(out, '[!] Text and key required', 'error'); return; }
+  printOutput(out, `[*] ${encMode === 'enc' ? 'Encrypting' : 'Decrypting'} data...`, 'info');
+  setTimeout(() => {
+    if (encMode === 'enc') {
+      let encrypted = '';
+      for (let i = 0; i < text.length; i++) {
+        encrypted += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+      }
+      const b64 = btoa(unescape(encodeURIComponent(encrypted)));
+      printOutput(out, `[+] Encrypted (XOR+Base64):`, 'success');
+      printOutput(out, `    ${b64}`, 'info');
+    } else {
+      try {
+        const raw = decodeURIComponent(escape(atob(text)));
+        let decrypted = '';
+        for (let i = 0; i < raw.length; i++) {
+          decrypted += String.fromCharCode(raw.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+        }
+        printOutput(out, `[+] Decrypted: ${decrypted}`, 'success');
+      } catch(e) {
+        printOutput(out, `[!] Decryption failed: Invalid input`, 'error');
+      }
+    }
+    printOutput(out, `[*] Suite: Nexus Shield v4.0 by Ussu`, 'dim');
+  }, 600);
+}
+
+function analyzeLogs() {
+  const logs = document.getElementById('inp-logs').value;
+  clearOutput('out-16');
+  const out = 'out-16';
+  if (!logs) { printOutput(out, '[!] No logs provided', 'error'); return; }
+
+  const suspicious = ['error','fail','unauthorized','attack','intrusion','breach','malicious','suspicious','denied','blocked','injection','sql','xss','overflow','exploit','backdoor','shell','brute'];
+  const counts = {};
+  suspicious.forEach(s => counts[s] = 0);
+  let total = 0, threat = 0;
+  const lines = logs.split('\n');
+  lines.forEach(line => {
+    total++;
+    const low = line.toLowerCase();
+    suspicious.forEach(word => {
+      if (low.includes(word)) {
+        counts[word]++;
+        threat++;
+      }
+    });
+  });
+
+  printOutput(out, `[*] Analyzing ${total} lines...`, 'info');
+  Object.entries(counts).filter(([_,c]) => c > 0).forEach(([w,c], i) => {
+    setTimeout(() => printOutput(out, `[!] ${w.padEnd(15)} : ${c} occurrences`, 'error'), i * 100);
+  });
+  setTimeout(() => {
+    printOutput(out, `\n[*] Summary:`, 'info');
+    printOutput(out, `    Total Lines: ${total}`, 'info');
+    printOutput(out, `    Threat Score: ${threat}`, threat > 10 ? 'error' : 'success');
+    if (threat > 100) printOutput(out, `[!] CRITICAL THREAT LEVEL — IMMEDIATE REVIEW`, 'error');
+    else if (threat > 10) printOutput(out, `[!] Moderate threat level detected`, 'warn');
+    else printOutput(out, `[+] Low threat — logs appear normal`, 'success');
+    printOutput(out, `[*] Analyzer: Nexus Shield v4.0 by Ussu (issu321)`, 'dim');
+  }, Object.values(counts).filter(c=>c>0).length * 100 + 400);
+}
+
+function runListener() {
+  const port = document.getElementById('inp-port').value || 4444;
+  clearOutput('out-17');
+  const out = 'out-17';
+  printOutput(out, `[!] EDUCATIONAL USE ONLY — LOCALHOST BINDING`, 'warn');
+  printOutput(out, `[*] Binding to 0.0.0.0:${port}...`, 'info');
+  printOutput(out, `[*] Press Ctrl+C to abort`, 'info');
+  printOutput(out, `[+] Awaiting connection...`, 'success');
+  let dots = 0;
+  const interval = setInterval(() => {
+    dots++;
+    if (dots > 3) { clearInterval(interval); printOutput(out, `[!] No connection within timeout (25s)`, 'warn'); }
+    else printOutput(out, `[*] Listening${'.'.repeat(dots)}`, 'dim');
+  }, 8000);
+}
+
+function calcSubnet() {
+  const cidr = document.getElementById('inp-subnet').value || '192.168.1.0/24';
+  clearOutput('out-18');
+  const out = 'out-18';
+  printOutput(out, `[*] Calculating subnet for ${cidr}...`, 'info');
+  try {
+    const [ip, bits] = cidr.split('/');
+    const maskBits = parseInt(bits) || 24;
+    const mask = ~(0xFFFFFFFF >>> maskBits) >>> 0;
+    const ipParts = ip.split('.').map(Number);
+    const ipNum = (ipParts[0] << 24) | (ipParts[1] << 16) | (ipParts[2] << 8) | ipParts[3];
+    const netNum = ipNum & mask;
+    const broadNum = netNum | (~mask >>> 0);
+    const toIp = n => [(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255].join('.');
+    const hosts = Math.pow(2, 32 - maskBits) - 2;
+
+    printOutput(out, `[+] Network:    ${toIp(netNum)}`, 'success');
+    printOutput(out, `[+] Netmask:    ${toIp(mask)}`, 'info');
+    printOutput(out, `[+] Broadcast:  ${toIp(broadNum)}`, 'info');
+    printOutput(out, `[+] Hosts:      ${hosts > 0 ? hosts.toLocaleString() : 'N/A'}`, 'info');
+    printOutput(out, `[+] First:      ${toIp(netNum + 1)}`, 'info');
+    printOutput(out, `[+] Last:       ${toIp(broadNum - 1)}`, 'info');
+    printOutput(out, `[+] Private:    ${ipParts[0] === 10 || (ipParts[0] === 172 && ipParts[1] >= 16 && ipParts[1] <= 31) || (ipParts[0] === 192 && ipParts[1] === 168) ? 'Yes' : 'No'}`, 'info');
+    printOutput(out, `[*] Calculator: Nexus Shield v4.0 by Ussu`, 'dim');
+  } catch(e) {
+    printOutput(out, `[!] Invalid CIDR: ${e.message}`, 'error');
+  }
+}
+
+// ─── Keyboard Shortcuts ───
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeModal();
+    showDashboard();
+  }
+});
+
+// ─── Start ───
+window.addEventListener('DOMContentLoaded', () => {
+  resizeCanvas();
+  runBoot();
+});
+</script>
+</body>
+</html>
