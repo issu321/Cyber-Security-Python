@@ -16,11 +16,11 @@
   --neon-yellow: #f59e0b;
   --neon-purple: #8b5cf6;
   --neon-pink: #ec4899;
-  --glass-bg: rgba(10, 15, 30, 0.45);
-  --glass-border: rgba(6, 182, 212, 0.25);
-  --glass-highlight: rgba(6, 182, 212, 0.1);
+  --glass-bg: rgba(10, 15, 30, 0.55);
+  --glass-border: rgba(6, 182, 212, 0.35);
+  --glass-highlight: rgba(6, 182, 212, 0.15);
   --dark-bg: #020408;
-  --panel-bg: rgba(6, 182, 212, 0.03);
+  --panel-bg: rgba(6, 182, 212, 0.05);
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -31,7 +31,7 @@ html, body {
   overflow: hidden;
   background: var(--dark-bg);
   font-family: 'JetBrains Mono', monospace;
-  color: #e2e8f0;
+  color: #f8fafc;
 }
 
 /* ─── Matrix Canvas Background ─── */
@@ -40,7 +40,7 @@ html, body {
   top: 0; left: 0;
   width: 100%; height: 100%;
   z-index: 0;
-  opacity: 0.35;
+  opacity: 0.45;
 }
 
 /* ─── Scanline Overlay ─── */
@@ -48,7 +48,7 @@ html, body {
   position: fixed;
   top: 0; left: 0;
   width: 100%; height: 100%;
-  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.15) 50%, rgba(0,0,0,0.15));
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.12) 50%, rgba(0,0,0,0.12));
   background-size: 100% 4px;
   pointer-events: none;
   z-index: 9998;
@@ -70,7 +70,7 @@ html, body {
   flex-direction: column;
   justify-content: center;
   padding: 2rem 4rem;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   line-height: 1.8;
 }
 #boot-screen .boot-line {
@@ -78,12 +78,12 @@ html, body {
   opacity: 0;
   transform: translateX(-20px);
   animation: bootLine 0.4s ease forwards;
-  text-shadow: 0 0 10px var(--neon-green);
+  text-shadow: 0 0 12px var(--neon-green);
 }
-#boot-screen .boot-line.warn { color: var(--neon-yellow); text-shadow: 0 0 10px var(--neon-yellow); }
-#boot-screen .boot-line.error { color: var(--neon-red); text-shadow: 0 0 10px var(--neon-red); }
-#boot-screen .boot-line.done { color: var(--neon-cyan); text-shadow: 0 0 10px var(--neon-cyan); }
-#boot-screen .boot-line.brand { color: var(--neon-cyan); text-shadow: 0 0 15px var(--neon-cyan); font-weight: 800; }
+#boot-screen .boot-line.warn { color: var(--neon-yellow); text-shadow: 0 0 12px var(--neon-yellow); }
+#boot-screen .boot-line.error { color: var(--neon-red); text-shadow: 0 0 12px var(--neon-red); }
+#boot-screen .boot-line.done { color: var(--neon-cyan); text-shadow: 0 0 12px var(--neon-cyan); }
+#boot-screen .boot-line.brand { color: var(--neon-cyan); text-shadow: 0 0 20px var(--neon-cyan); font-weight: 800; font-size: 1.05rem; }
 @keyframes bootLine {
   to { opacity: 1; transform: translateX(0); }
 }
@@ -105,8 +105,8 @@ html, body {
   width: 300px;
   height: 100%;
   background: var(--glass-bg);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
   border-right: 1px solid var(--glass-border);
   display: flex;
   flex-direction: column;
@@ -123,7 +123,7 @@ html, body {
   animation: glowPulse 3s ease-in-out infinite;
 }
 @keyframes glowPulse {
-  0%, 100% { opacity: 0.4; }
+  0%, 100% { opacity: 0.6; }
   50% { opacity: 1; }
 }
 
@@ -135,21 +135,22 @@ html, body {
 }
 .brand h1 {
   font-family: 'Orbitron', sans-serif;
-  font-size: 1.3rem;
+  font-size: 1.4rem;
   font-weight: 900;
   color: var(--neon-cyan);
-  text-shadow: 0 0 20px rgba(6,182,212,0.5);
+  text-shadow: 0 0 25px rgba(6,182,212,0.6);
   letter-spacing: 2px;
 }
 .brand .version {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--neon-green);
   margin-top: 0.3rem;
   letter-spacing: 3px;
+  text-shadow: 0 0 8px rgba(16,185,129,0.4);
 }
 .brand .author {
-  font-size: 0.65rem;
-  color: rgba(255,255,255,0.5);
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.75);
   margin-top: 0.4rem;
   line-height: 1.5;
 }
@@ -157,9 +158,10 @@ html, body {
   color: var(--neon-cyan);
   text-decoration: none;
   transition: all 0.3s;
+  text-shadow: 0 0 8px rgba(6,182,212,0.3);
 }
 .brand .author a:hover {
-  text-shadow: 0 0 10px var(--neon-cyan);
+  text-shadow: 0 0 15px var(--neon-cyan);
 }
 
 /* ─── Sidebar Info Box ─── */
@@ -169,17 +171,18 @@ html, body {
   border-radius: 12px;
   padding: 1rem;
   margin-bottom: 1.2rem;
-  font-size: 0.7rem;
-  line-height: 1.6;
-  color: rgba(255,255,255,0.65);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.85);
 }
 .sidebar-info strong {
   color: var(--neon-cyan);
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   display: block;
   margin-bottom: 0.4rem;
   letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(6,182,212,0.3);
 }
 
 /* ─── Navigation ─── */
@@ -215,20 +218,22 @@ html, body {
   opacity: 1;
 }
 .nav-item .icon {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   width: 24px;
   text-align: center;
+  filter: drop-shadow(0 0 4px currentColor);
 }
 .nav-item .label {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  color: rgba(255,255,255,0.85);
+  color: rgba(255,255,255,0.95);
 }
 .nav-item .num {
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   color: var(--neon-cyan);
   margin-left: auto;
-  opacity: 0.7;
+  opacity: 0.9;
+  font-weight: 800;
 }
 
 /* ─── Sidebar Footer Links ─── */
@@ -246,37 +251,39 @@ html, body {
   align-items: center;
   gap: 0.6rem;
   padding: 0.6rem 0.8rem;
-  background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(6,182,212,0.05));
+  background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(6,182,212,0.08));
   border: 1px solid var(--glass-border);
   border-radius: 10px;
   color: var(--neon-cyan);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-decoration: none;
   font-family: 'Orbitron', sans-serif;
   letter-spacing: 1px;
   transition: all 0.3s ease;
+  text-shadow: 0 0 6px rgba(6,182,212,0.3);
 }
 .github-btn:hover {
-  background: rgba(6,182,212,0.25);
+  background: rgba(6,182,212,0.3);
   border-color: var(--neon-cyan);
-  box-shadow: 0 0 20px rgba(6,182,212,0.2);
+  box-shadow: 0 0 25px rgba(6,182,212,0.25);
   transform: translateX(3px);
 }
 .github-btn svg {
   width: 16px;
   height: 16px;
   fill: currentColor;
+  filter: drop-shadow(0 0 3px currentColor);
 }
 
 .status-mini {
   text-align: center;
-  font-size: 0.65rem;
-  color: rgba(255,255,255,0.4);
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.7);
   margin-top: 0.5rem;
 }
 .status-mini span {
   color: var(--neon-green);
-  text-shadow: 0 0 8px var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green);
 }
 
 /* ─── Main Content ─── */
@@ -291,8 +298,8 @@ html, body {
 .topbar {
   height: 70px;
   background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border-bottom: 1px solid var(--glass-border);
   display: flex;
   align-items: center;
@@ -301,9 +308,9 @@ html, body {
 }
 .topbar .page-title {
   font-family: 'Orbitron', sans-serif;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: var(--neon-cyan);
-  text-shadow: 0 0 15px rgba(6,182,212,0.3);
+  text-shadow: 0 0 20px rgba(6,182,212,0.4);
   display: flex;
   align-items: center;
   gap: 0.8rem;
@@ -311,19 +318,20 @@ html, body {
 .status-bar {
   display: flex;
   gap: 1.5rem;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 .status-item {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: rgba(255,255,255,0.6);
+  color: rgba(255,255,255,0.85);
+  text-shadow: 0 0 4px rgba(255,255,255,0.1);
 }
 .status-dot {
   width: 8px; height: 8px;
   border-radius: 50%;
   background: var(--neon-green);
-  box-shadow: 0 0 10px var(--neon-green);
+  box-shadow: 0 0 12px var(--neon-green);
   animation: pulse 2s infinite;
 }
 @keyframes pulse {
@@ -345,8 +353,8 @@ html, body {
 /* ─── Glass Cards ─── */
 .glass-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   padding: 1.5rem;
@@ -357,14 +365,14 @@ html, body {
 }
 .glass-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 40px rgba(6,182,212,0.1);
+  box-shadow: 0 10px 40px rgba(6,182,212,0.15);
 }
 .glass-card::after {
   content: '';
   position: absolute;
   top: -50%; left: -50%;
   width: 200%; height: 200%;
-  background: radial-gradient(circle, rgba(6,182,212,0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(6,182,212,0.1) 0%, transparent 70%);
   pointer-events: none;
 }
 .card-header {
@@ -373,10 +381,11 @@ html, body {
   gap: 0.8rem;
   margin-bottom: 1rem;
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--neon-cyan);
   text-transform: uppercase;
   letter-spacing: 1px;
+  text-shadow: 0 0 12px rgba(6,182,212,0.3);
 }
 
 /* ─── Dashboard Grid ─── */
@@ -388,7 +397,7 @@ html, body {
 }
 .module-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
   border: 1px solid var(--glass-border);
   border-radius: 14px;
   padding: 1.4rem;
@@ -401,35 +410,37 @@ html, body {
   content: '';
   position: absolute;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(135deg, rgba(6,182,212,0.1) 0%, transparent 50%, rgba(16,185,129,0.05) 100%);
+  background: linear-gradient(135deg, rgba(6,182,212,0.12) 0%, transparent 50%, rgba(16,185,129,0.08) 100%);
   opacity: 0;
   transition: opacity 0.3s;
 }
 .module-card:hover::before { opacity: 1; }
 .module-card:hover {
-  border-color: rgba(6,182,212,0.6);
+  border-color: rgba(6,182,212,0.7);
   transform: translateY(-5px) scale(1.02);
-  box-shadow: 0 15px 50px rgba(6,182,212,0.15), inset 0 0 20px rgba(6,182,212,0.05);
+  box-shadow: 0 15px 50px rgba(6,182,212,0.2), inset 0 0 20px rgba(6,182,212,0.08);
 }
-.module-card .mod-icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+.module-card .mod-icon { font-size: 2.2rem; margin-bottom: 0.8rem; display: block; filter: drop-shadow(0 0 6px currentColor); }
 .module-card .mod-title {
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: #fff;
   margin-bottom: 0.4rem;
+  text-shadow: 0 0 8px rgba(255,255,255,0.2);
 }
 .module-card .mod-desc {
-  font-size: 0.7rem;
-  color: rgba(255,255,255,0.5);
-  line-height: 1.4;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.75);
+  line-height: 1.5;
 }
 .module-card .mod-num {
   position: absolute;
   top: 1rem; right: 1rem;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   color: var(--neon-cyan);
-  opacity: 0.6;
+  opacity: 0.9;
   font-weight: 800;
+  text-shadow: 0 0 6px rgba(6,182,212,0.4);
 }
 
 /* ─── Project Info Section ─── */
@@ -444,7 +455,7 @@ html, body {
 }
 .info-block {
   background: var(--glass-bg);
-  backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   padding: 1.5rem;
@@ -456,18 +467,19 @@ html, body {
   position: absolute;
   top: 0; left: 0; right: 0; height: 2px;
   background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green), var(--neon-purple));
-  opacity: 0.6;
+  opacity: 0.8;
 }
 .info-block h3 {
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--neon-cyan);
   margin-bottom: 0.8rem;
   letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(6,182,212,0.3);
 }
 .info-block p, .info-block li {
-  font-size: 0.78rem;
-  color: rgba(255,255,255,0.7);
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.85);
   line-height: 1.7;
 }
 .info-block ul {
@@ -485,22 +497,25 @@ html, body {
   left: 0;
   color: var(--neon-green);
   font-weight: 800;
+  text-shadow: 0 0 6px var(--neon-green);
 }
 .info-block .highlight {
   color: var(--neon-green);
-  font-weight: 600;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(16,185,129,0.3);
 }
 .info-block .warn-text {
   color: var(--neon-yellow);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   border-left: 2px solid var(--neon-yellow);
   padding-left: 0.8rem;
   margin-top: 1rem;
+  text-shadow: 0 0 6px rgba(245,158,11,0.2);
 }
 
 /* ─── GitHub Promo Banner ─── */
 .github-banner {
-  background: linear-gradient(135deg, rgba(6,182,212,0.12), rgba(139,92,246,0.08));
+  background: linear-gradient(135deg, rgba(6,182,212,0.15), rgba(139,92,246,0.1));
   border: 1px solid var(--glass-border);
   border-radius: 16px;
   padding: 1.5rem 2rem;
@@ -518,7 +533,7 @@ html, body {
   position: absolute;
   top: -50%; left: -50%;
   width: 200%; height: 200%;
-  background: radial-gradient(circle at 70% 50%, rgba(6,182,212,0.1) 0%, transparent 60%);
+  background: radial-gradient(circle at 70% 50%, rgba(6,182,212,0.12) 0%, transparent 60%);
   pointer-events: none;
 }
 .github-banner .banner-text {
@@ -527,20 +542,41 @@ html, body {
 }
 .github-banner .banner-text h2 {
   font-family: 'Orbitron', sans-serif;
-  font-size: 1rem;
+  font-size: 1.05rem;
   color: #fff;
   margin-bottom: 0.4rem;
   letter-spacing: 1px;
+  text-shadow: 0 0 10px rgba(255,255,255,0.15);
 }
 .github-banner .banner-text p {
-  font-size: 0.75rem;
-  color: rgba(255,255,255,0.6);
-  line-height: 1.5;
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.8);
+  line-height: 1.6;
 }
-.github-banner .banner-actions {
-  display: flex;
-  gap: 0.8rem;
-  flex-wrap: wrap;
+
+/* ─── Back Button ─── */
+.back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(6,182,212,0.12);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  color: var(--neon-cyan);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 1rem;
+  text-shadow: 0 0 6px rgba(6,182,212,0.3);
+}
+.back-btn:hover {
+  background: rgba(6,182,212,0.25);
+  box-shadow: 0 0 20px rgba(6,182,212,0.2);
+  transform: translateX(-3px);
 }
 
 /* ─── Terminal Input ─── */
@@ -550,7 +586,7 @@ html, body {
   gap: 0.8rem;
   margin: 1rem 0;
   padding: 0.8rem 1rem;
-  background: rgba(0,0,0,0.3);
+  background: rgba(0,0,0,0.4);
   border: 1px solid var(--glass-border);
   border-radius: 10px;
 }
@@ -558,7 +594,7 @@ html, body {
   color: var(--neon-green);
   font-weight: 700;
   white-space: nowrap;
-  text-shadow: 0 0 8px var(--neon-green);
+  text-shadow: 0 0 10px var(--neon-green);
 }
 .terminal-input {
   flex: 1;
@@ -567,18 +603,19 @@ html, body {
   outline: none;
   color: #fff;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  text-shadow: 0 0 4px rgba(255,255,255,0.1);
 }
-.terminal-input::placeholder { color: rgba(255,255,255,0.25); }
+.terminal-input::placeholder { color: rgba(255,255,255,0.4); }
 
 /* ─── Buttons ─── */
 .cyber-btn {
   padding: 0.7rem 1.6rem;
-  background: linear-gradient(135deg, rgba(6,182,212,0.2), rgba(6,182,212,0.05));
+  background: linear-gradient(135deg, rgba(6,182,212,0.25), rgba(6,182,212,0.08));
   border: 1px solid var(--neon-cyan);
   color: var(--neon-cyan);
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 2px;
   text-transform: uppercase;
@@ -591,43 +628,46 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  text-shadow: 0 0 6px rgba(6,182,212,0.3);
 }
 .cyber-btn::before {
   content: '';
   position: absolute;
   top: 0; left: -100%;
   width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(6,182,212,0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(6,182,212,0.4), transparent);
   transition: left 0.5s;
 }
 .cyber-btn:hover::before { left: 100%; }
 .cyber-btn:hover {
-  background: rgba(6,182,212,0.25);
-  box-shadow: 0 0 25px rgba(6,182,212,0.3);
+  background: rgba(6,182,212,0.35);
+  box-shadow: 0 0 30px rgba(6,182,212,0.35);
   transform: translateY(-1px);
 }
 .cyber-btn.danger {
   border-color: var(--neon-red);
   color: var(--neon-red);
-  background: linear-gradient(135deg, rgba(239,68,68,0.2), rgba(239,68,68,0.05));
+  background: linear-gradient(135deg, rgba(239,68,68,0.25), rgba(239,68,68,0.08));
+  text-shadow: 0 0 6px rgba(239,68,68,0.3);
 }
 .cyber-btn.danger:hover {
-  background: rgba(239,68,68,0.25);
-  box-shadow: 0 0 25px rgba(239,68,68,0.3);
+  background: rgba(239,68,68,0.35);
+  box-shadow: 0 0 30px rgba(239,68,68,0.3);
 }
 .cyber-btn.purple {
   border-color: var(--neon-purple);
   color: var(--neon-purple);
-  background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(139,92,246,0.05));
+  background: linear-gradient(135deg, rgba(139,92,246,0.25), rgba(139,92,246,0.08));
+  text-shadow: 0 0 6px rgba(139,92,246,0.3);
 }
 .cyber-btn.purple:hover {
-  background: rgba(139,92,246,0.25);
-  box-shadow: 0 0 25px rgba(139,92,246,0.3);
+  background: rgba(139,92,246,0.35);
+  box-shadow: 0 0 30px rgba(139,92,246,0.3);
 }
 
 /* ─── Output Console ─── */
 .output-console {
-  background: rgba(0,0,0,0.5);
+  background: rgba(0,0,0,0.55);
   border: 1px solid var(--glass-border);
   border-radius: 12px;
   padding: 1.2rem;
@@ -635,26 +675,27 @@ html, body {
   min-height: 200px;
   max-height: 400px;
   overflow-y: auto;
-  font-size: 0.8rem;
-  line-height: 1.6;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.9);
 }
 .output-line {
   margin-bottom: 0.3rem;
   opacity: 0;
   animation: fadeIn 0.3s ease forwards;
 }
-.output-line.success { color: var(--neon-green); text-shadow: 0 0 5px var(--neon-green); }
-.output-line.error { color: var(--neon-red); text-shadow: 0 0 5px var(--neon-red); }
-.output-line.warn { color: var(--neon-yellow); text-shadow: 0 0 5px var(--neon-yellow); }
-.output-line.info { color: var(--neon-cyan); }
-.output-line.dim { color: rgba(255,255,255,0.4); }
+.output-line.success { color: var(--neon-green); text-shadow: 0 0 8px var(--neon-green); }
+.output-line.error { color: var(--neon-red); text-shadow: 0 0 8px var(--neon-red); }
+.output-line.warn { color: var(--neon-yellow); text-shadow: 0 0 8px var(--neon-yellow); }
+.output-line.info { color: var(--neon-cyan); text-shadow: 0 0 6px rgba(6,182,212,0.3); }
+.output-line.dim { color: rgba(255,255,255,0.55); }
 @keyframes fadeIn { to { opacity: 1; } }
 
 /* ─── Progress Bar ─── */
 .progress-track {
   width: 100%;
   height: 4px;
-  background: rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.15);
   border-radius: 2px;
   overflow: hidden;
   margin: 1rem 0;
@@ -662,7 +703,7 @@ html, body {
 .progress-fill {
   height: 100%;
   background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
-  box-shadow: 0 0 10px var(--neon-cyan);
+  box-shadow: 0 0 12px var(--neon-cyan);
   border-radius: 2px;
   transition: width 0.3s ease;
   position: relative;
@@ -681,7 +722,7 @@ html, body {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
 .data-table th {
   text-align: left;
@@ -689,14 +730,15 @@ html, body {
   color: var(--neon-cyan);
   border-bottom: 1px solid var(--glass-border);
   font-family: 'Orbitron', sans-serif;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 1px;
+  text-shadow: 0 0 6px rgba(6,182,212,0.3);
 }
 .data-table td {
   padding: 0.8rem;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
-  color: rgba(255,255,255,0.8);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.9);
 }
 .data-table tr:hover td {
   background: var(--glass-highlight);
@@ -709,7 +751,7 @@ html, body {
   top: 0; left: 0;
   width: 100%; height: 100%;
   background: rgba(0,0,0,0.7);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   z-index: 5000;
   display: none;
   align-items: center;
@@ -726,14 +768,14 @@ html, body {
   max-width: 700px;
   max-height: 85vh;
   background: var(--glass-bg);
-  backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(200%);
   border: 1px solid var(--glass-border);
   border-radius: 20px;
   padding: 2rem;
   overflow-y: auto;
   transform: scale(0.9) translateY(20px);
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 25px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(6,182,212,0.1);
+  box-shadow: 0 25px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(6,182,212,0.15);
 }
 .modal-overlay.active .modal-panel {
   transform: scale(1) translateY(0);
@@ -748,9 +790,9 @@ html, body {
 }
 .modal-title {
   font-family: 'Orbitron', sans-serif;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: var(--neon-cyan);
-  text-shadow: 0 0 15px rgba(6,182,212,0.3);
+  text-shadow: 0 0 15px rgba(6,182,212,0.4);
 }
 .modal-close {
   width: 36px; height: 36px;
@@ -766,7 +808,7 @@ html, body {
   justify-content: center;
 }
 .modal-close:hover {
-  background: rgba(239,68,68,0.15);
+  background: rgba(239,68,68,0.2);
   border-color: var(--neon-red);
   transform: rotate(90deg);
 }
@@ -791,14 +833,14 @@ html, body {
   background: var(--neon-cyan);
   border-radius: 50%;
   pointer-events: none;
-  opacity: 0.6;
+  opacity: 0.7;
   animation: floatUp linear infinite;
   z-index: 2;
 }
 @keyframes floatUp {
   0% { transform: translateY(100vh) scale(0); opacity: 0; }
-  10% { opacity: 0.6; }
-  90% { opacity: 0.6; }
+  10% { opacity: 0.7; }
+  90% { opacity: 0.7; }
   100% { transform: translateY(-10vh) scale(1); opacity: 0; }
 }
 
@@ -827,20 +869,20 @@ html, body {
 .mt-1 { margin-top: 0.5rem; }
 .mt-2 { margin-top: 1rem; }
 .mb-1 { margin-bottom: 0.5rem; }
-.text-cyan { color: var(--neon-cyan); }
-.text-green { color: var(--neon-green); }
-.text-red { color: var(--neon-red); }
-.text-yellow { color: var(--neon-yellow); }
-.text-dim { color: rgba(255,255,255,0.4); }
-.text-sm { font-size: 0.75rem; }
-.text-xs { font-size: 0.65rem; }
+.text-cyan { color: var(--neon-cyan); text-shadow: 0 0 6px rgba(6,182,212,0.3); }
+.text-green { color: var(--neon-green); text-shadow: 0 0 6px rgba(16,185,129,0.3); }
+.text-red { color: var(--neon-red); text-shadow: 0 0 6px rgba(239,68,68,0.3); }
+.text-yellow { color: var(--neon-yellow); text-shadow: 0 0 6px rgba(245,158,11,0.3); }
+.text-dim { color: rgba(255,255,255,0.65); }
+.text-sm { font-size: 0.8rem; }
+.text-xs { font-size: 0.7rem; }
 .font-orbitron { font-family: 'Orbitron', sans-serif; }
 </style>
 <base target="_blank">
 </head>
 <body>
 
-<canvas id="matrix-canvas"></canvas>
+<<canvas id="matrix-canvas"></canvas>
 <div class="scanlines"></div>
 
 <!-- Boot Screen -->
@@ -854,7 +896,7 @@ html, body {
       <h1 class="glitch">NEXUS SHIELD</h1>
       <div class="version">v4.0 ULTRA</div>
       <div class="author">
-        <div>Built by <strong style="color:var(--neon-cyan)">Ussu</strong></div>
+        <div>Built by <strong style="color:var(--neon-cyan); text-shadow:0 0 8px rgba(6,182,212,0.4)">Ussu</strong></div>
         <div style="margin-top:0.2rem;">
           <a href="https://github.com/issu321" target="_blank" rel="noopener">github.com/issu321</a>
         </div>
@@ -876,7 +918,7 @@ html, body {
         <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         <span>VIEW PROJECT REPO</span>
       </a>
-      <a href="https://github.com/issu321" target="_blank" rel="noopener" class="github-btn" style="background: linear-gradient(135deg, rgba(139,92,246,0.15), rgba(139,92,246,0.05)); border-color: rgba(139,92,246,0.3); color: var(--neon-purple);">
+      <a href="https://github.com/issu321" target="_blank" rel="noopener" class="github-btn" style="background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(139,92,246,0.08)); border-color: rgba(139,92,246,0.4); color: var(--neon-purple);">
         <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         <span>DEVELOPER PROFILE</span>
       </a>
@@ -911,7 +953,7 @@ html, body {
         <div class="github-banner">
           <div class="banner-text">
             <h2>🚀 OPEN SOURCE CYBERSECURITY SUITE</h2>
-            <p>Nexus Shield v4.0 ULTRA is an open-source project by <strong style="color:var(--neon-cyan)">Ussu</strong>. The original Python toolkit is available on GitHub. Star the repo, fork it, and contribute new modules. This web edition is a fully client-side port of the terminal application.</p>
+            <p>Nexus Shield v4.0 ULTRA is an open-source project by <strong style="color:var(--neon-cyan); text-shadow:0 0 8px rgba(6,182,212,0.3)">Ussu</strong>. The original Python toolkit is available on GitHub. Star the repo, fork it, and contribute new modules. This web edition is a fully client-side port of the terminal application.</p>
           </div>
           <div class="banner-actions">
             <a href="https://github.com/issu321/Cyber-Security-Python" target="_blank" rel="noopener" class="cyber-btn">
@@ -957,8 +999,8 @@ html, body {
             <div class="warn-text">
               "The only truly secure system is one that is powered off." — Security is a process, not a product.
             </div>
-            <p style="margin-top:1rem; font-size:0.7rem; color:rgba(255,255,255,0.5);">
-              Licensed under MIT. Built with passion by <a href="https://github.com/issu321" target="_blank" style="color:var(--neon-cyan); text-decoration:none;">Ussu</a>. Repository: <a href="https://github.com/issu321/Cyber-Security-Python" target="_blank" style="color:var(--neon-cyan); text-decoration:none;">github.com/issu321/Cyber-Security-Python</a>
+            <p style="margin-top:1rem; font-size:0.78rem; color:rgba(255,255,255,0.75);">
+              Licensed under MIT. Built with passion by <a href="https://github.com/issu321" target="_blank" style="color:var(--neon-cyan); text-decoration:none; text-shadow:0 0 6px rgba(6,182,212,0.3)">Ussu</a>. Repository: <a href="https://github.com/issu321/Cyber-Security-Python" target="_blank" style="color:var(--neon-cyan); text-decoration:none; text-shadow:0 0 6px rgba(6,182,212,0.3)">github.com/issu321/Cyber-Security-Python</a>
             </p>
           </div>
         </div>
@@ -971,19 +1013,19 @@ html, body {
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
             <div class="text-center">
               <div class="text-xs text-dim">PLATFORM</div>
-              <div class="text-cyan font-orbitron" style="font-size: 0.9rem; margin-top: 0.3rem;" id="sys-platform">Detecting...</div>
+              <div class="text-cyan font-orbitron" style="font-size: 0.95rem; margin-top: 0.3rem;" id="sys-platform">Detecting...</div>
             </div>
             <div class="text-center">
               <div class="text-xs text-dim">RESOLUTION</div>
-              <div class="text-cyan font-orbitron" style="font-size: 0.9rem; margin-top: 0.3rem;" id="sys-res">...</div>
+              <div class="text-cyan font-orbitron" style="font-size: 0.95rem; margin-top: 0.3rem;" id="sys-res">...</div>
             </div>
             <div class="text-center">
               <div class="text-xs text-dim">TIMEZONE</div>
-              <div class="text-cyan font-orbitron" style="font-size: 0.9rem; margin-top: 0.3rem;" id="sys-tz">...</div>
+              <div class="text-cyan font-orbitron" style="font-size: 0.95rem; margin-top: 0.3rem;" id="sys-tz">...</div>
             </div>
             <div class="text-center">
               <div class="text-xs text-dim">USER AGENT</div>
-              <div class="text-cyan font-orbitron" style="font-size: 0.9rem; margin-top: 0.3rem; overflow: hidden; text-overflow: ellipsis;" id="sys-ua">...</div>
+              <div class="text-cyan font-orbitron" style="font-size: 0.95rem; margin-top: 0.3rem; overflow: hidden; text-overflow: ellipsis;" id="sys-ua">...</div>
             </div>
           </div>
         </div>
@@ -997,10 +1039,10 @@ html, body {
         </div>
 
         <div class="glass-card" style="text-align:center; padding: 2rem;">
-          <div style="font-family:'Orbitron',sans-serif; font-size: 0.9rem; color: var(--neon-cyan); margin-bottom: 0.5rem; letter-spacing: 2px;">
+          <div style="font-family:'Orbitron',sans-serif; font-size: 0.95rem; color: var(--neon-cyan); margin-bottom: 0.5rem; letter-spacing: 2px; text-shadow: 0 0 15px rgba(6,182,212,0.4);">
             CRAFTED BY USSU — ISSU321
           </div>
-          <div style="font-size: 0.75rem; color: rgba(255,255,255,0.5); margin-bottom: 1rem;">
+          <div style="font-size: 0.8rem; color: rgba(255,255,255,0.75); margin-bottom: 1rem;">
             Star the repo. Fork it. Build something dangerous (ethically).
           </div>
           <div style="display:flex; justify-content:center; gap: 1rem; flex-wrap: wrap;">
@@ -1153,6 +1195,18 @@ function initApp() {
   window.addEventListener('resize', resizeCanvas);
   setInterval(drawMatrix, 35);
   createParticles();
+  
+  // Handle browser back/forward buttons (History API)
+  window.addEventListener('popstate', handlePopState);
+  
+  // Check if URL has a module hash on load
+  if (window.location.hash) {
+    const hash = window.location.hash.replace('#', '');
+    const mod = MODULES.find(m => m.id === hash);
+    if (mod) {
+      setTimeout(() => openModule(mod, false), 100);
+    }
+  }
 }
 
 function buildNav() {
@@ -1195,8 +1249,28 @@ function detectSystem() {
   document.getElementById('ip-display').textContent = '127.0.0.1';
 }
 
+// ─── History / Back Button Support ───
+let currentModuleId = null;
+
+function handlePopState(e) {
+  // If user presses back and we are in a module, return to dashboard
+  if (currentModuleId && (!e.state || !e.state.module)) {
+    showDashboard(false);
+  } else if (e.state && e.state.module) {
+    const mod = MODULES.find(m => m.id === e.state.module);
+    if (mod) openModule(mod, false);
+  }
+}
+
 // ─── Module System ───
-function openModule(mod) {
+function openModule(mod, pushHistory = true) {
+  currentModuleId = mod.id;
+  
+  // Push state so back button works
+  if (pushHistory) {
+    history.pushState({ module: mod.id }, '', `#${mod.id}`);
+  }
+  
   document.getElementById('page-label').textContent = mod.title.toUpperCase();
   document.getElementById('page-icon').textContent = mod.icon;
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1207,9 +1281,18 @@ function openModule(mod) {
   container.innerHTML = generateModuleHTML(mod);
   container.classList.remove('hidden');
   document.getElementById('view-dashboard').classList.add('hidden');
+  
+  // Scroll to top
+  document.getElementById('main-content').scrollTop = 0;
 }
 
-function showDashboard() {
+function showDashboard(pushHistory = true) {
+  currentModuleId = null;
+  
+  if (pushHistory) {
+    history.pushState({}, '', window.location.pathname);
+  }
+  
   document.getElementById('page-label').textContent = 'DASHBOARD';
   document.getElementById('page-icon').textContent = '🛡️';
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -1246,6 +1329,9 @@ function clearOutput(id) {
 // ─── Module HTML Generators ───
 function generateModuleHTML(mod) {
   const base = `
+    <button class="back-btn" onclick="showDashboard()">
+      ← BACK TO DASHBOARD
+    </button>
     <div class="glass-card">
       <div class="card-header">
         <span>${mod.icon}</span>
@@ -1990,7 +2076,7 @@ function calcSubnet() {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     closeModal();
-    showDashboard();
+    if (currentModuleId) showDashboard();
   }
 });
 
